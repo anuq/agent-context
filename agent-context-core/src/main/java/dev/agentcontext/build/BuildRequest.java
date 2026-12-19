@@ -63,8 +63,9 @@ public final class BuildRequest {
     }
 
     public BuildRequest forCheck(Path tempOutput) {
-        // Check writes a throwaway graph. It must not touch AGENTS.md, and it must not merge
-        // leftover cache modules from the committed .context directory into the comparison.
+        // Check writes a throwaway graph and must not touch agent instruction files.
+        // Maven checks keep mergeWithCache so a seeded sibling-module cache stays in the comparison.
+        // CLI checks leave mergeWithCache false and rebuild every discovered module from sources.
         return builder(repositoryRoot)
                 .outputDir(tempOutput)
                 .tokenBudget(tokenBudget)
@@ -72,7 +73,7 @@ public final class BuildRequest {
                 .encoding(encoding)
                 .includeTests(includeTests)
                 .modules(modules)
-                .mergeWithCache(false)
+                .mergeWithCache(mergeWithCache)
                 .build();
     }
 

@@ -18,14 +18,15 @@ import java.util.Locale;
 
 /**
  * Writes the symbol graph for the current module into the reactor's {@code .context} directory.
- * The goal's default phase is {@code process-classes}, so {@code target/classes} is already compiled.
+ * The goal's default phase is {@code process-test-classes}, so {@code target/classes} and
+ * {@code target/test-classes} are already compiled when {@code includeTests} is true.
  * Maven may run modules in parallel. {@code threadSafe} allows that; the pipeline lock then
  * serializes writes to the shared output directory. Each module merges into the cache so a
  * later module does not erase symbols written by an earlier one.
  */
 @Mojo(
         name = "generate",
-        defaultPhase = LifecyclePhase.PROCESS_CLASSES,
+        defaultPhase = LifecyclePhase.PROCESS_TEST_CLASSES,
         requiresDependencyResolution = ResolutionScope.COMPILE,
         // Parallel module builds are allowed. AgentContextPipeline takes a file lock before writing .context.
         threadSafe = true

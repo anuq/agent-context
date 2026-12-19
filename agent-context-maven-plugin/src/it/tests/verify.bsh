@@ -1,0 +1,21 @@
+import java.io.File;
+import java.nio.file.Files;
+
+File graphFile = new File(basedir, ".context/graph.json");
+if (!graphFile.isFile()) {
+    throw new RuntimeException("missing .context/graph.json");
+}
+String graph = new String(Files.readAllBytes(graphFile.toPath()));
+if (graph.indexOf("test.Greeter") < 0) {
+    throw new RuntimeException("main type missing from graph");
+}
+if (graph.indexOf("test.GreeterTest") < 0) {
+    throw new RuntimeException("test type missing from graph; generate likely ran before test-compile");
+}
+File testClass = new File(basedir, "target/test-classes/test/GreeterTest.class");
+if (!testClass.isFile()) {
+    throw new RuntimeException("target/test-classes was not compiled");
+}
+if (graph.indexOf("SOURCE_AND_BYTECODE") < 0) {
+    throw new RuntimeException("test bytecode was not merged; generate likely ran before test-compile");
+}

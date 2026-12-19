@@ -153,6 +153,10 @@ public final class AgentContextPipeline {
             ParsedFile parsed = parseInput(input, relativePath, module.name(), warnings, sourceParser, bytecodeParser, sqlParser, configParser);
             if (parsed != null) {
                 cache.put(hash, parsed);
+            } else {
+                // The bytes changed and the new file did not parse. Drop the previous symbols
+                // so a check cannot treat the old graph as fresh.
+                cache.remove(relativePath);
             }
         }
         // Files deleted since the last scan must leave the cache, or the graph would keep stale symbols.

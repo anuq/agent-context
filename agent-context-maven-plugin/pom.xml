@@ -13,7 +13,7 @@
   <artifactId>agent-context-maven-plugin</artifactId>
   <packaging>maven-plugin</packaging>
   <name>agent-context-maven-plugin</name>
-  <description>Maven plugin that writes .context after process-classes.</description>
+  <description>Maven plugin that writes .context after process-test-classes.</description>
 
   <dependencies>
     <dependency>
@@ -88,7 +88,7 @@
           <cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
           <goals>
             <goal>clean</goal>
-            <goal>process-classes</goal>
+            <goal>process-test-classes</goal>
           </goals>
           <streamLogsOnFailures>true</streamLogsOnFailures>
           <cloneClean>true</cloneClean>

@@ -10,7 +10,7 @@ Library that discovers Maven modules, parses Java, bytecode, SQL, and YAML, asse
 2. For each module, hashes every input with SHA-256. `ContentCache` reuses a previous `ParsedFile` when the hash matches. Unchanged files are not reparsed. Resolution always runs again.
 3. Cache misses go to `SourceParser` (`.java`), `BytecodeParser` (`.class`), `SqlParser` (SQL / PL/SQL / utPLSQL), or `ConfigParser` (YAML). `ResourceScanner` finds SQL and YAML without walking `target/`.
 4. `GraphAssembler` merges source and bytecode, resolves names and calls, then `FrameworkLinker` and `ResourceLinker` add Spring, Feign, Kafka, JPA, SQL, and config edges. `ServiceLoader` then invokes any `GraphAugmentor` implementations.
-5. The pipeline writes `graph.json`, `repo-map.md`, and `modules/*.md`. `IdePointers` updates `AGENTS.md` and `.github/copilot-instructions.md` when the request asks for it.
+5. The pipeline writes `graph.json`, `repo-map.md`, and `modules/*.md`. `IdePointers` updates `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, and `.cursor/rules/agent-context.mdc` when the request asks for it.
 
 `PageRanker`, `Slicer`, `ContextChecker`, and `Benchmarker` read the assembled `ContextGraph`. They are not part of the write path inside `AgentContextPipeline`.
 
@@ -82,7 +82,7 @@ flowchart TD
   ide --> context
 ```
 
-CLI `build` leaves `modules` unset, so discovery runs. The Maven plugin passes one `ModuleSpec` and sets `mergeWithCache=true` so each reactor module updates the shared cache. `ContextChecker` rebuilds into a temporary directory with `mergeWithCache=false` and `updateIdePointers=false`, then diffs `graph.json`, `repo-map.md`, and `modules/`.
+CLI `build` leaves `modules` unset, so discovery runs. The Maven plugin passes one `ModuleSpec` and sets `mergeWithCache=true` so each reactor module updates the shared cache. `ContextChecker` rebuilds into a temporary directory with `updateIdePointers=false`. A CLI check keeps `mergeWithCache=false` and rediscovers every module. A Maven check copies `.cache.json` into the temp directory and keeps `mergeWithCache=true` so sibling modules remain in the comparison. The checker then diffs `graph.json`, `repo-map.md`, and `modules/`.
 
 ## Class reference
 
@@ -191,7 +191,7 @@ CLI `build` leaves `modules` unset, so discovery runs. The Maven plugin passes o
 
 | Class | Role |
 | --- | --- |
-| `IdePointers` | Inserts or replaces the managed block between `<!-- agent-context:start -->` and `<!-- agent-context:end -->` in `AGENTS.md` and `.github/copilot-instructions.md`. Text outside the markers is preserved. |
+| `IdePointers` | Inserts or replaces the managed block between `<!-- agent-context:start -->` and `<!-- agent-context:end -->` in `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, and `.cursor/rules/agent-context.mdc`. The Cursor rule keeps `alwaysApply: true` frontmatter. Text outside the markers is preserved. |
 
 ### `dev.agentcontext.token`
 

@@ -19,7 +19,7 @@ flowchart TD
   renderers["RepoMapRenderer<br/>ModuleSummaryRenderer<br/>GraphJsonWriter"]
   ide["IdePointers"]
   outputs[".context/graph.json<br/>repo-map.md<br/>modules/*.md"]
-  pointers["AGENTS.md<br/>.github/copilot-instructions.md"]
+  pointers["AGENTS.md<br/>CLAUDE.md<br/>.github/copilot-instructions.md<br/>.cursor/rules/agent-context.mdc"]
 
   plugin --> core
   cli --> core
@@ -35,13 +35,13 @@ flowchart TD
 Module guides:
 
 - [agent-context-core](agent-context-core/README.md) — discovery, parse cache, graph assembly, ranking, renderers
-- [agent-context-maven-plugin](agent-context-maven-plugin/README.md) — `generate` at `process-classes`, `check` at `verify`
+- [agent-context-maven-plugin](agent-context-maven-plugin/README.md) — `generate` at `process-test-classes`, `check` at `verify`
 - [agent-context-cli](agent-context-cli/README.md) — shaded `build`, `slice`, `check`, `bench`, and `stats`
 - [agent-context-sample-service](agent-context-sample-service/README.md) — order service used by the benchmark
 
 ## Maven setup
 
-The `generate` goal is bound to `process-classes` by default, so `target/classes` and the reactor module layout already exist. `check` is a separate goal: one Maven execution has one phase, so CI needs two executions.
+The `generate` goal is bound to `process-test-classes` by default, so `target/classes`, `target/test-classes`, and the reactor module layout already exist. `check` is a separate goal: one Maven execution has one phase, so CI needs two executions.
 
 ```xml
 <plugin>
@@ -66,7 +66,7 @@ The `generate` goal is bound to `process-classes` by default, so `target/classes
 </plugin>
 ```
 
-`generate` still runs at `process-classes` because that is the goal's default phase. `check` rebuilds into a temporary directory and fails the build when `repo-map.md`, `modules/*.md`, or `graph.json` are missing or different.
+`generate` still runs at `process-test-classes` because that is the goal's default phase. `check` rebuilds into a temporary directory and fails the build when `repo-map.md`, `modules/*.md`, or `graph.json` are missing or different.
 
 | Parameter | Property | Default |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ The `generate` goal is bound to `process-classes` by default, so `target/classes
 
 Aggregator POMs that declare `<modules>` are skipped. A leaf module is indexed when it has Java sources, compiled classes, SQL files (`.sql`, `.pks`, `.pkb`, `.pls`, `.prc`, `.fnc`), or YAML files, including a `packaging=pom` `database` or `config` module. Empty non-Java modules such as `version` are left out. Each module merges into the shared cache, so unchanged files are not reparsed. The cache key is the SHA-256 of the file contents (`.context/.cache.json`, cache version `1.2.0`).
 
-This repository does not bind the plugin into its own reactor: Maven resolves plugins before the reactor installs them. `agent-context-maven-plugin` installs the parent and core, then runs `src/it/simple` (generate, then `agent-context:check` on a fresh tree) and `src/it/stale` (check fails after `graph.json` is corrupted). `agent-context-sample-service` exercises the same pipeline in-process after `target/classes` exists.
+This repository does not bind the plugin into its own reactor: Maven resolves plugins before the reactor installs them. `agent-context-maven-plugin` installs the parent and core, then runs the Invoker ITs: `simple` (generate, then `agent-context:check` on a fresh tree), `stale` (check fails after `graph.json` is corrupted), `tests` (`clean verify` with `src/test/java` and default `includeTests`), and `reactor` (parent plus two modules, generate and check on a fresh tree). `agent-context-sample-service` exercises the same pipeline in-process after `target/classes` exists.
 
 ## CLI
 
@@ -119,10 +119,12 @@ Personalized PageRank (damping 0.85) ranks symbols from the target. Packing keep
 
 Nodes, edges, and markdown are sorted, so a rebuild of unchanged sources does not churn the files.
 
-`build` and the Maven `generate` goal also update two instruction files, and only inside the managed markers. Text outside the markers is left as it is. `slice` and `check` do not.
+`build` and the Maven `generate` goal also update four instruction files, and only inside the managed markers. Text outside the markers is left as it is. `slice` and `check` do not. The managed block tells agents to read `.context/` before searching or opening source files.
 
-- `.github/copilot-instructions.md` is read by VS Code Copilot Chat and by JetBrains / IntelliJ Copilot Chat.
-- `AGENTS.md` is read by VS Code Copilot Chat and by Claude Code.
+- `AGENTS.md` is read by Codex, Cursor, GitHub Copilot, Windsurf, Cline, and OpenCode.
+- `.github/copilot-instructions.md` is read by GitHub Copilot in IntelliJ / JetBrains, VS Code, Visual Studio, and Eclipse.
+- `CLAUDE.md` is read by Claude Code. Claude Code does not read `AGENTS.md` by default.
+- `.cursor/rules/agent-context.mdc` is an always-applied Cursor rule.
 
 ```text
 <!-- agent-context:start -->

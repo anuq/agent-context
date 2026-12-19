@@ -38,3 +38,22 @@ if (copilot.indexOf("<!-- agent-context:start -->") < 0 || copilot.indexOf("repo
 if (copilot.indexOf("## Agent Context") < 0 || copilot.indexOf("## Code graph") >= 0) {
     throw new RuntimeException("copilot managed heading is not Agent Context");
 }
+if (agents.indexOf("REQUIRED FIRST STEP") < 0) {
+    throw new RuntimeException("AGENTS.md is missing the required .context workflow");
+}
+File claudeFile = new File(basedir, "CLAUDE.md");
+if (!claudeFile.isFile()) {
+    throw new RuntimeException("missing CLAUDE.md");
+}
+String claude = new String(Files.readAllBytes(claudeFile.toPath()));
+if (claude.indexOf("<!-- agent-context:start -->") < 0 || claude.indexOf("REQUIRED FIRST STEP") < 0) {
+    throw new RuntimeException("CLAUDE.md managed block missing");
+}
+File cursorFile = new File(basedir, ".cursor/rules/agent-context.mdc");
+if (!cursorFile.isFile()) {
+    throw new RuntimeException("missing .cursor/rules/agent-context.mdc");
+}
+String cursor = new String(Files.readAllBytes(cursorFile.toPath()));
+if (cursor.indexOf("alwaysApply: true") < 0 || cursor.indexOf("REQUIRED FIRST STEP") < 0) {
+    throw new RuntimeException("Cursor rule is missing alwaysApply frontmatter or the managed workflow");
+}

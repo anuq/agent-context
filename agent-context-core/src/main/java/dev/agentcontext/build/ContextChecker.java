@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 
 /**
  * Compares committed {@code .context} files with a fresh build.
+ * Maven checks set {@code mergeWithCache} and seed the temp rebuild from {@code .cache.json}
+ * so sibling reactor modules stay in the comparison.
  */
 public final class ContextChecker {
     private ContextChecker() {
@@ -26,6 +28,15 @@ public final class ContextChecker {
         // would hide staleness, and a failed check would leave the repository half-updated.
         Path temp = Files.createTempDirectory("agent-context-check-");
         try {
+            // Maven generate indexes one module and merges into the shared cache. The check rebuild
+            // starts in an empty temp directory, so copy that cache first or sibling modules vanish
+            // from the fresh graph and every multi-module check reports staleness.
+            if (request.mergeWithCache()) {
+                Path cache = output.resolve(".cache.json");
+                if (Files.isRegularFile(cache)) {
+                    Files.copy(cache, temp.resolve(".cache.json"));
+                }
+            }
             new AgentContextPipeline().run(request.forCheck(temp));
             List<String> problems = new ArrayList<>();
             compare(problems, output.resolve("graph.json"), temp.resolve("graph.json"), "graph.json");

@@ -15,7 +15,7 @@ public final class BuildCommand implements Callable<Integer> {
     @CommandLine.Mixin
     private IndexOptions index;
 
-    @CommandLine.Option(names = "--no-ide-pointers", description = "Do not update AGENTS.md or Copilot instructions")
+    @CommandLine.Option(names = "--no-ide-pointers", description = "Do not update AGENTS.md, CLAUDE.md, Copilot instructions, or the Cursor rule")
     private boolean noIdePointers;
 
     @Override

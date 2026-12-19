@@ -85,6 +85,10 @@ public final class ContentCache {
         files.put(parsed.relativePath(), entry);
     }
 
+    public void remove(String relativePath) {
+        files.remove(relativePath);
+    }
+
     public void putModule(CachedModule module) {
         modules.put(module.name(), module);
     }

@@ -15,7 +15,7 @@ import java.io.File;
 
 /**
  * Fails the build when committed {@code .context} files do not match the current sources and bytecode.
- * Bound to {@code verify}, after generate has had a chance to run at {@code process-classes}.
+ * Bound to {@code verify}, after generate has had a chance to run at {@code process-test-classes}.
  * The check rebuilds into a temp directory and does not update IDE instruction files.
  * {@code threadSafe} matches generate: Maven may check modules in parallel, and the pipeline lock serializes the rebuild.
  */
@@ -76,7 +76,7 @@ public class CheckMojo extends AbstractMojo {
     }
 
     private BuildRequest request() {
-        // Check must not rewrite AGENTS.md. ContextChecker also disables pointer updates on the temp rebuild.
+        // Check must not rewrite agent instruction files. ContextChecker also disables pointer updates on the temp rebuild.
         return MojoSupport.request(
                 project,
                 repositoryRoot,

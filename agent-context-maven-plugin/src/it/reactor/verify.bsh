@@ -1,0 +1,18 @@
+import java.io.File;
+import java.nio.file.Files;
+
+File graphFile = new File(basedir, ".context/graph.json");
+if (!graphFile.isFile()) {
+    throw new RuntimeException("missing merged .context/graph.json");
+}
+String graph = new String(Files.readAllBytes(graphFile.toPath()));
+if (graph.indexOf("left.Left") < 0 || graph.indexOf("right.Right") < 0) {
+    throw new RuntimeException("merged graph is missing a reactor module");
+}
+if (!new File(basedir, ".context/modules/left.md").isFile()
+        || !new File(basedir, ".context/modules/right.md").isFile()) {
+    throw new RuntimeException("merged module summaries are missing");
+}
+if (!new File(basedir, ".context/.cache.json").isFile()) {
+    throw new RuntimeException("shared reactor cache is missing");
+}
