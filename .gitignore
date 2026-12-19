@@ -1,0 +1,13 @@
+target/
+**/.context/.cache.json
+**/.context/.lock
+**/.context/.metrics.jsonl
+*.class
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+hs_err_pid*
+*.log
+.DS_Store

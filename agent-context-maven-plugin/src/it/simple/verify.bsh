@@ -1,0 +1,40 @@
+import java.io.File;
+import java.nio.file.Files;
+
+File graphFile = new File(basedir, ".context/graph.json");
+if (!graphFile.isFile()) {
+    throw new RuntimeException("missing .context/graph.json");
+}
+String graph = new String(Files.readAllBytes(graphFile.toPath()));
+if (graph.indexOf("1.0.0") < 0) {
+    throw new RuntimeException("schema version missing");
+}
+if (graph.indexOf("IMPLEMENTS") < 0) {
+    throw new RuntimeException("IMPLEMENTS edge missing");
+}
+if (graph.indexOf("GreeterImpl") < 0 || graph.indexOf("test.Greeter") < 0) {
+    throw new RuntimeException("greeter symbols missing");
+}
+String agents = new String(Files.readAllBytes(new File(basedir, "AGENTS.md").toPath()));
+if (agents.indexOf("Keep this custom instruction") < 0 || agents.indexOf("Do not delete this line") < 0) {
+    throw new RuntimeException("custom AGENTS.md text was overwritten");
+}
+if (agents.indexOf("<!-- agent-context:start -->") < 0 || agents.indexOf("<!-- agent-context:end -->") < 0) {
+    throw new RuntimeException("managed AGENTS.md markers missing");
+}
+if (agents.indexOf("repo-map.md") < 0) {
+    throw new RuntimeException("AGENTS.md does not point at the repo map");
+}
+if (agents.indexOf("## Agent Context") < 0 || agents.indexOf("## Code graph") >= 0) {
+    throw new RuntimeException("AGENTS.md managed heading is not Agent Context");
+}
+String copilot = new String(Files.readAllBytes(new File(basedir, ".github/copilot-instructions.md").toPath()));
+if (copilot.indexOf("Team custom copilot note") < 0) {
+    throw new RuntimeException("custom copilot note was overwritten");
+}
+if (copilot.indexOf("<!-- agent-context:start -->") < 0 || copilot.indexOf("repo-map.md") < 0) {
+    throw new RuntimeException("copilot managed block missing");
+}
+if (copilot.indexOf("## Agent Context") < 0 || copilot.indexOf("## Code graph") >= 0) {
+    throw new RuntimeException("copilot managed heading is not Agent Context");
+}

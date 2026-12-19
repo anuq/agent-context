@@ -1,0 +1,11 @@
+import java.io.File;
+import java.nio.file.Files;
+
+File logFile = new File(basedir, "build.log");
+if (!logFile.isFile()) {
+    throw new RuntimeException("missing build.log");
+}
+String log = new String(Files.readAllBytes(logFile.toPath()));
+if (log.indexOf("graph.json") < 0 || log.indexOf("stale") < 0) {
+    throw new RuntimeException("agent-context:check did not report graph.json stale:\n" + log);
+}
